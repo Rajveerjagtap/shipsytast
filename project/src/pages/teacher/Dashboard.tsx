@@ -52,7 +52,9 @@ const translations = {
     expired: "Expired",
     active: "Active",
     open: "Open",
-    noSettings: "No Settings"
+    noSettings: "No Settings",
+    manageLessons: "Manage Lesson Content",
+    lessonContentDesc: "Upload and manage lesson content from NCERT PDFs"
   },
   hi: {
     dashboard: "शिक्षक डैशबोर्ड",
@@ -97,7 +99,9 @@ const translations = {
     expired: "समाप्त",
     active: "सक्रिय",
     open: "खुला",
-    noSettings: "कोई सेटिंग नहीं"
+    noSettings: "कोई सेटिंग नहीं",
+    manageLessons: "पाठ सामग्री प्रबंधन",
+    lessonContentDesc: "NCERT PDF से पाठ सामग्री अपलोड और प्रबंधित करें"
   }
 };
 
@@ -285,6 +289,13 @@ const TeacherDashboard: React.FC = () => {
               icon={BarChart3}
             >
               {t.viewAnalytics}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/teacher/lesson-content')}
+              icon={BookOpen}
+            >
+              {t.manageLessons}
             </Button>
             <Button
               onClick={() => navigate('/teacher/create-assessment')}

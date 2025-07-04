@@ -1,15 +1,16 @@
 import React from 'react';
 
 interface Option {
-  value: string;
+  value: string | number;
   label: string;
 }
 
-interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'onChange'> {
   label?: string;
   error?: string;
   options: Option[];
   placeholder?: string;
+  onChange?: (value: string) => void;
 }
 
 const Select: React.FC<SelectProps> = ({
@@ -18,8 +19,15 @@ const Select: React.FC<SelectProps> = ({
   options,
   placeholder,
   className = '',
+  onChange,
   ...props
 }) => {
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (onChange) {
+      onChange(e.target.value);
+    }
+  };
+
   return (
     <div className="space-y-1">
       {label && (
@@ -35,6 +43,7 @@ const Select: React.FC<SelectProps> = ({
           ${error ? 'border-error-500 focus:ring-error-500 focus:border-error-500' : ''}
           ${className}
         `}
+        onChange={handleChange}
         {...props}
       >
         {placeholder && <option value="">{placeholder}</option>}

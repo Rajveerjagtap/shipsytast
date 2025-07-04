@@ -4,6 +4,7 @@ import { Play, Clock, BookOpen, CheckCircle, BarChart3, Calendar, Timer, AlertCi
 import Layout from '../../components/layout/Layout';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
+import EnhancedContentCard from '../../components/ui/EnhancedContentCard';
 import { API_ENDPOINTS, AssignmentSettings, StudentAssessmentPerformance } from '../../config/api';
 import { CURRENT_STUDENT_ID } from '../../config/constants';
 
@@ -399,7 +400,7 @@ const StudentDashboard: React.FC = () => {
     ? Object.values(performanceData).reduce((sum, p) => sum + p.performance_summary.average_score, 0) / Object.values(performanceData).length
     : 0;
 
-    const stats = [
+  const stats = [
     { label: t.availableAssessments, value: assessments.length, icon: BookOpen, color: 'primary' },
     { label: t.completed, value: completedAssessments, icon: CheckCircle, color: 'success' },
     { label: t.averageScore, value: `${Math.round(averageScore)}%`, icon: BarChart3, color: 'secondary' },
@@ -409,7 +410,7 @@ const StudentDashboard: React.FC = () => {
     <Layout>
       <div className="space-y-8">
         {/* Header */}
-               <div className="text-center flex flex-col items-center">
+        <div className="text-center flex flex-col items-center">
           <h1 className="text-3xl font-bold text-gray-900">{t.dashboard}</h1>
           <p className="mt-2 text-gray-600">{t.subtitle}</p>
           <button
@@ -437,14 +438,17 @@ const StudentDashboard: React.FC = () => {
           ))}
         </div>
 
+        {/* Enhanced Learning Content */}
+        <EnhancedContentCard />
+
         {/* Available Assessments */}
         <div>
-           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t.availableAssessments}</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">{t.availableAssessments}</h2>
 
           {assessments.length === 0 ? (
             <Card className="p-8 text-center">
               <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-gray-900 mb-2">{t.noAssessments}</h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">{t.noAssessments}</h3>
               <p className="text-gray-600">{t.checkBack}</p>
             </Card>
           ) : (
@@ -485,7 +489,7 @@ const StudentDashboard: React.FC = () => {
                         <p className="text-gray-600 mb-4">{assessment.description}</p>
 
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-gray-600 mb-4">
-                                                    <div>
+                          <div>
                             <span className="font-medium">{t.questions}</span>
                             <div>{assessment.questions_count}</div>
                           </div>
@@ -510,13 +514,13 @@ const StudentDashboard: React.FC = () => {
                               {assessment.assignment_settings.due_date && (
                                 <div className="flex items-center gap-2">
                                   <Calendar className="w-4 h-4 text-gray-500" />
-                                    <span>{t.due} {formatDateTime(assessment.assignment_settings.due_date)}</span>
+                                  <span>{t.due} {formatDateTime(assessment.assignment_settings.due_date)}</span>
                                 </div>
                               )}
                               {assessment.assignment_settings.time_limit_minutes && (
                                 <div className="flex items-center gap-2">
                                   <Timer className="w-4 h-4 text-gray-500" />
-                                     <span>{t.timeLimit} {assessment.assignment_settings.time_limit_minutes} {t.min}</span>
+                                  <span>{t.timeLimit} {assessment.assignment_settings.time_limit_minutes} {t.min}</span>
                                 </div>
                               )}
                               <div className="flex items-center gap-2">
@@ -533,11 +537,11 @@ const StudentDashboard: React.FC = () => {
                           <div className="bg-blue-50 rounded-lg p-3 mb-4">
                             <h4 className="text-sm font-medium text-blue-800 mb-2 flex items-center gap-2">
                               <BarChart3 className="w-4 h-4" />
-                                {t.yourPerformance}
+                              {t.yourPerformance}
                               {getImprovementIcon(performance.performance_summary.improvement_trend)}
                             </h4>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                                                            <div>
+                              <div>
                                 <span className="text-blue-600 font-medium">{t.bestScore}</span>
                                 <div className="text-blue-800">{Math.round(performance.performance_summary.best_score)}%</div>
                               </div>
@@ -584,7 +588,7 @@ const StudentDashboard: React.FC = () => {
                             variant="outline"
                             className="flex items-center space-x-2"
                           >
-                          {t.studyFirst}
+                            {t.studyFirst}
                           </Button>
 
                           <Button
@@ -603,7 +607,7 @@ const StudentDashboard: React.FC = () => {
 
                         <div className="flex items-center text-sm text-gray-500 mt-2">
                           <Clock className="w-4 h-4 mr-1" />
-                            {t.study}: ~{Math.ceil(assessment.questions_count * 1.5)} {t.min} | {t.assessment}: ~{estimateTime(assessment.questions_count)} {t.min}
+                          {t.study}: ~{Math.ceil(assessment.questions_count * 1.5)} {t.min} | {t.assessment}: ~{estimateTime(assessment.questions_count)} {t.min}
                         </div>
                       </div>
                     </div>
@@ -616,31 +620,31 @@ const StudentDashboard: React.FC = () => {
 
         {/* Performance Section */}
         <div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">{t.overallPerformance}</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">{t.overallPerformance}</h2>
           {Object.keys(performanceData).length === 0 ? (
             <Card className="p-6">
               <div className="text-center">
                 <BarChart3 className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                                <h3 className="text-lg font-medium text-gray-900 mb-2">{t.noPerformance}</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">{t.noPerformance}</h3>
                 <p className="text-gray-600">{t.completeFirst}</p>
               </div>
             </Card>
           ) : (
             <div className="grid gap-6">
               <Card className="p-6">
-                  <h3 className="text-lg font-medium text-gray-900 mb-4">{t.performanceSummary}</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">{t.performanceSummary}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="text-center">
                     <div className="text-2xl font-bold text-blue-600">{totalAttempts}</div>
-                      <div className="text-sm text-gray-600">{t.totalAttempts}</div>
+                    <div className="text-sm text-gray-600">{t.totalAttempts}</div>
                   </div>
                   <div className="text-center">
                     <div className="text-2xl font-bold text-green-600">{completedAssessments}</div>
-                      <div className="text-sm text-gray-600">{t.assessmentsCompleted}</div>
+                    <div className="text-sm text-gray-600">{t.assessmentsCompleted}</div>
                   </div>
                   <div className="text-center">
                     <div className="text-2xl font-bold text-purple-600">{Math.round(averageScore)}%</div>
-                      <div className="text-sm text-gray-600">{t.averageScore}</div>
+                    <div className="text-sm text-gray-600">{t.averageScore}</div>
                   </div>
                 </div>
               </Card>

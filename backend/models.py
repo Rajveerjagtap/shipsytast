@@ -2,11 +2,14 @@ from enum import Enum as PyEnum
 from datetime import datetime
 from sqlalchemy import Column, Integer, String, Enum, ForeignKey, DateTime, Boolean, Float, JSON, Text
 from sqlalchemy.orm import relationship
+import uuid
+from sqlalchemy.dialects.sqlite import TEXT
 from database import Base  # Import Base from database.py instead of creating a new one
 
 class UserRole(PyEnum):
     student = "student"
     teacher = "teacher"
+    admin = "admin"
 
 class QuestionType(PyEnum):
     numeric = "numeric"
@@ -45,6 +48,7 @@ class User(Base):
     responses = relationship("StudentResponse", back_populates="student")
     performance_profiles = relationship("PerformanceProfile", back_populates="student")
     test_attempts = relationship("TestAttempt", back_populates="student")
+    lesson_contents = relationship("LessonContent", back_populates="teacher", cascade="all, delete-orphan")
 
 class Assessment(Base):
     __tablename__ = "assessments"
@@ -219,3 +223,67 @@ class FlashcardProgress(Base):
     # Relationships
     student = relationship("User")
     flashcard = relationship("Flashcard")
+
+
+class LessonContent(Base):
+    __tablename__ = "lesson_content"
+    
+    id = Column(String, primary_key=True, index=True, default=lambda: str(uuid.uuid4()))
+    grade = Column(Integer, nullable=False, index=True)
+    subject = Column(Text, nullable=False, index=True)
+    lesson_title = Column(Text, nullable=False, index=True)
+    raw_text = Column(TEXT, nullable=False)  # Use TEXT for large content
+    cleaned_markdown = Column(TEXT, nullable=False)  # Processed markdown content
+    page_range = Column(Text, nullable=True)  # Optional page range info
+    word_count = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    uploaded_by = Column(Integer, ForeignKey("users.id"), nullable=False)  # Teacher who uploaded
+    
+    # Additional fields for better organization
+    chapter_number = Column(Integer, nullable=True)
+    topic_tags = Column(JSON, nullable=True)  # List of relevant topics/keywords
+    pdf_filename = Column(String, nullable=True)  # Original PDF filename
+    extraction_status = Column(String, default="pending", nullable=False)  # pending, processing, completed, failed
+    
+    # AI-Enhanced Content Fields
+    enhanced_content = Column(JSON, nullable=True)  # Gemini-enhanced content module
+    learning_objectives = Column(JSON, nullable=True)  # Structured learning objectives
+    key_concepts = Column(JSON, nullable=True)  # Key terms and definitions
+    practice_questions = Column(JSON, nullable=True)  # Generated practice questions
+    difficulty_level = Column(String, nullable=True)  # easy, medium, hard
+    estimated_time = Column(Integer, nullable=True)  # Study time in minutes
+    ai_enhancement_status = Column(String, default="pending", nullable=False)  # pending, processing, completed, failed
+    
+    # Relationships
+    teacher = relationship("User", back_populates="lesson_contents")
+
+class EducationalContent(Base):
+    """Model for AI-generated educational content from PDF and human input"""
+    __tablename__ = "educational_content"
+    
+    id = Column(String, primary_key=True, index=True, default=lambda: str(uuid.uuid4()))
+    lesson_content_id = Column(String, ForeignKey("lesson_content.id"), nullable=False)  # Reference to source PDF
+    teacher_id = Column(Integer, ForeignKey("users.id"), nullable=False)  # Teacher who created content
+    
+    # Input data
+    pdf_text_excerpt = Column(TEXT, nullable=True)  # Excerpt from selected PDF
+    human_additional_text = Column(TEXT, nullable=True)  # Teacher's additional input
+    
+    # Generated content
+    content_data = Column(JSON, nullable=False)  # Complete AI-generated content structure
+    content_title = Column(String, nullable=False)  # Title for the content
+    content_summary = Column(TEXT, nullable=True)  # Brief summary
+    
+    # Metadata
+    grade = Column(Integer, nullable=False)
+    subject = Column(String, nullable=False)
+    bloom_level = Column(String, default="understand", nullable=False)
+    generation_status = Column(String, default="pending", nullable=False)  # pending, processing, completed, failed
+    
+    # Timestamps
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    
+    # Relationships
+    lesson_content = relationship("LessonContent", backref="educational_contents")
+    teacher = relationship("User", backref="created_educational_contents")

@@ -1,5 +1,5 @@
 // API configuration
-export const API_BASE_URL = 'http://localhost:8080';//'http://localhost:8080'is for Malayaj's System change to 8000 for yours 
+export const API_BASE_URL = 'http://localhost:8000';//'http://localhost:8080'is for Malayaj's System change to 8000 for yours 
 
 export const API_ENDPOINTS = {
     assessments: `${API_BASE_URL}/assessments`,
@@ -39,6 +39,21 @@ export const API_ENDPOINTS = {
 
     // Per-question time tracking
     recordQuestionTime: (attemptId: number) => `${API_BASE_URL}/attempt/${attemptId}/question-time`,
+
+    // Lesson Content Management
+    uploadLessonContent: `${API_BASE_URL}/lesson-content/upload`,
+    getLessonContent: `${API_BASE_URL}/lesson-content`,
+    deleteLessonContent: (id: string) => `${API_BASE_URL}/lesson-content/${id}`,
+    getLessonById: (id: string) => `${API_BASE_URL}/lesson-content/${id}`,
+
+    // Educational Content Generation
+    generateEducationalContent: `${API_BASE_URL}/educational-content/generate`,
+    getEducationalContent: (contentId: string) => `${API_BASE_URL}/educational-content/${contentId}`,
+    getEducationalContentByLesson: (lessonId: string) => `${API_BASE_URL}/educational-content/lesson/${lessonId}`,
+    getContentGenerationStatus: (contentId: string) => `${API_BASE_URL}/educational-content/${contentId}/status`,
+
+    // Text Excerpt Selection
+    extractTextExcerpt: (lessonId: string) => `${API_BASE_URL}/lesson-content/${lessonId}/excerpt`,
 
     // Authentication
     logout: `${API_BASE_URL}/logout`,
@@ -167,6 +182,31 @@ export interface QuestionTime {
     time_spent_seconds: number;
     started_at: string;
     completed_at: string;
+}
+
+export interface LessonContent {
+    id: string;
+    grade: number;
+    subject: string;
+    lesson_title: string;
+    raw_text: string;
+    cleaned_markdown: string;
+    page_range?: string;
+    word_count: number;
+    created_at: string;
+    uploaded_by: number;
+    chapter_number?: number;
+    topic_tags?: string[];
+    pdf_filename?: string;
+    extraction_status: string;
+}
+
+export interface LessonContentUpload {
+    grade: number;
+    subject: string;
+    lesson_title: string;
+    chapter_number?: number;
+    teacher_id: number;
 }
 
 export type BloomLevel = 'remember' | 'understand' | 'apply' | 'analyze' | 'evaluate' | 'create';

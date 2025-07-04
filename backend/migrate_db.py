@@ -15,7 +15,7 @@ try:
     from models import (
         User, Assessment, AssignmentSetting, TestAttempt, Question,
         StudentResponse, PerformanceProfile, ClassStatistics,
-        QuestionTime, Flashcard, FlashcardProgress
+        QuestionTime, Flashcard, FlashcardProgress, LessonContent, EducationalContent
     )
     print("Model imports successful")
     

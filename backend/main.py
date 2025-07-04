@@ -38,6 +38,11 @@ async def select_user_type(selection: UserTypeSelection):
         }
     )
 
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for Docker"""
+    return {"status": "healthy", "message": "EduJagat API is running"}
+
 @app.get("/")
 async def root():
     return {"message": "EduJagat API - Select Student or Teacher"}
@@ -51,6 +56,15 @@ from routes.assesment import (
     generate_analytics_visualization
 )
 
+# Import lesson content routes
+from routes.lesson_content import (
+    create_lesson_content_routes, get_lesson_by_content_similarity,
+    create_educational_content_endpoints, get_text_excerpt_endpoints
+)
+
+# Import admin ingestion routes
+from routes.admin_ingestion import create_admin_ingestion_routes
+
 create_assessment_simple(app)
 list_assessments_simple(app)
 submit_student_response(app)
@@ -63,6 +77,15 @@ get_flashcards(app)
 update_flashcard_progress(app)
 track_question_time(app)
 generate_analytics_visualization(app)
+
+# Register lesson content routes
+create_lesson_content_routes(app)
+get_lesson_by_content_similarity(app)
+create_educational_content_endpoints(app)
+get_text_excerpt_endpoints(app)
+
+# Register admin ingestion routes
+create_admin_ingestion_routes(app)
 
 @app.post("/logout")
 async def logout():

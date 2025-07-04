@@ -211,3 +211,133 @@ class ClassStatisticsResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# Lesson Content Schemas
+class LessonContentCreate(BaseModel):
+    grade: int
+    subject: str
+    lesson_title: str
+    raw_text: str
+    cleaned_markdown: str
+    page_range: Optional[str] = None
+    chapter_number: Optional[int] = None
+    topic_tags: Optional[List[str]] = None
+    pdf_filename: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class LessonContentResponse(BaseModel):
+    id: str
+    grade: int
+    subject: str
+    lesson_title: str
+    raw_text: str
+    cleaned_markdown: str
+    page_range: Optional[str] = None
+    word_count: int
+    created_at: datetime
+    uploaded_by: int
+    chapter_number: Optional[int] = None
+    topic_tags: Optional[List[str]] = None
+    pdf_filename: Optional[str] = None
+    extraction_status: str
+    
+    # AI-Enhanced Content Fields
+    enhanced_content: Optional[Dict] = None
+    learning_objectives: Optional[List[str]] = None
+    key_concepts: Optional[List[Dict]] = None
+    practice_questions: Optional[List[Dict]] = None
+    difficulty_level: Optional[str] = None
+    estimated_time: Optional[int] = None
+    ai_enhancement_status: Optional[str] = "pending"
+
+    class Config:
+        from_attributes = True
+
+
+class LessonContentUpdate(BaseModel):
+    lesson_title: Optional[str] = None
+    cleaned_markdown: Optional[str] = None
+    chapter_number: Optional[int] = None
+    topic_tags: Optional[List[str]] = None
+    extraction_status: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PDFUploadRequest(BaseModel):
+    grade: int
+    subject: str
+    lesson_title: str
+    chapter_number: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+class LessonContentFilter(BaseModel):
+    grade: Optional[int] = None
+    subject: Optional[str] = None
+    chapter_number: Optional[int] = None
+    search_query: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+# Educational Content Schemas
+class EducationalContentCreate(BaseModel):
+    lesson_content_id: str
+    pdf_text_excerpt: Optional[str] = None
+    human_additional_text: Optional[str] = None
+    content_title: str
+    grade: int
+    subject: str
+    bloom_level: str = "understand"
+
+    class Config:
+        from_attributes = True
+
+
+class EducationalContentResponse(BaseModel):
+    id: str
+    lesson_content_id: str
+    teacher_id: int
+    pdf_text_excerpt: Optional[str] = None
+    human_additional_text: Optional[str] = None
+    content_data: Optional[Dict] = None
+    content_title: str
+    content_summary: Optional[str] = None
+    grade: int
+    subject: str
+    bloom_level: str
+    generation_status: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ContentGenerationRequest(BaseModel):
+    lesson_content_id: str
+    selected_text_excerpt: Optional[str] = None
+    additional_instructions: Optional[str] = None
+    content_title: str
+    bloom_level: str = "understand"
+
+    class Config:
+        from_attributes = True
+
+
+class TextExcerptSelection(BaseModel):
+    start_position: int
+    end_position: int
+    selected_text: str
+
+    class Config:
+        from_attributes = True

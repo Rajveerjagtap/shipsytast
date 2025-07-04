@@ -6,6 +6,7 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
+import IntegratedLessonSelector from '../../components/ui/IntegratedLessonSelector';
 import { API_ENDPOINTS } from '../../config/api';
 
 const translations = {
@@ -34,6 +35,10 @@ const translations = {
     generating: "Generating Assessment...",
     switchToHindi: "Switch to Hindi",
     switchToEnglish: "Switch to English",
+    lessonContentTitle: "Lesson Content Integration (Optional)",
+    lessonContentDesc: "Use pre-uploaded NCERT lesson content to enhance your assessment with structured educational material.",
+    skipLessonContent: "Skip and create without lesson content",
+    useLessonContent: "Use selected lesson content"
   },
   hi: {
     back: "डैशबोर्ड पर वापस जाएं",
@@ -48,18 +53,22 @@ const translations = {
     bloomPlaceholder: "संज्ञानात्मक स्तर चुनें",
     grade: "कक्षा स्तर",
     numQuestions: "अंतिम मूल्यांकन के लिए प्रश्नों की संख्या",
-    numQuestionsHelper: "सर्वोत्तम मूल्यांकन के लिए अनुशंसित: 10-20 प्रश्न",
-    aiTitle: "एआई-संचालित सामग्री निर्माण",
-    aiDesc: "हमारा एआई व्यापक अधिगम सामग्री तैयार करेगा जिसमें शामिल हैं:",
-    aiList1: "• 3 अधिगम अनुभागों में विभाजित शैक्षिक सामग्री",
-    aiList2: "• प्रत्येक अनुभाग के बाद 2 एमसीक्यू प्रश्न",
+    numQuestionsHelper: "सुझावित: इष्टतम मूल्यांकन के लिए 10-20 प्रश्न",
+    aiTitle: "AI-संचालित सामग्री निर्माण",
+    aiDesc: "हमारा AI व्यापक अधिगम सामग्री बनाएगा जिसमें शामिल है:",
+    aiList1: "• 3 अधिगम खंडों में विभाजित शैक्षिक सामग्री",
+    aiList2: "• अधिगम-मध्य मूल्यांकन (प्रत्येक खंड के बाद 2 MCQ प्रश्न)",
     aiList3: "• अनुकूलित प्रश्नों के साथ अंतिम मूल्यांकन",
-    aiList4: "• आपके चयनित ब्लूम टैक्सोनॉमी स्तर के अनुरूप प्रश्न",
+    aiList4: "• आपके चयनित ब्लूम टैक्सोनॉमी स्तर के साथ संरेखित प्रश्न",
     cancel: "रद्द करें",
     generate: "मूल्यांकन बनाएं",
     generating: "मूल्यांकन बनाया जा रहा है...",
     switchToHindi: "हिंदी में बदलें",
     switchToEnglish: "अंग्रेज़ी में बदलें",
+    lessonContentTitle: "पाठ सामग्री एकीकरण (वैकल्पिक)",
+    lessonContentDesc: "अपने मूल्यांकन को संरचित शैक्षिक सामग्री के साथ बढ़ाने के लिए पूर्व-अपलोड की गई NCERT पाठ सामग्री का उपयोग करें।",
+    skipLessonContent: "छोड़ें और बिना पाठ सामग्री के बनाएं",
+    useLessonContent: "चयनित पाठ सामग्री का उपयोग करें"
   }
 };
 
@@ -86,6 +95,8 @@ const CreateAssessment: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [lang, setLang] = useState<'en' | 'hi'>('en');
+  const [lessonContent, setLessonContent] = useState<string>('');
+  const [useLessonContent, setUseLessonContent] = useState(false);
   const t = translations[lang];
   const [formData, setFormData] = useState({
     topic: '',
@@ -104,17 +115,37 @@ const CreateAssessment: React.FC = () => {
     }));
   };
 
+  // Handle lesson content selection
+  const handleLessonContentSelected = (content: string, useAutoContent: boolean) => {
+    setLessonContent(content);
+    setUseLessonContent(useAutoContent);
+
+    // Update form data with lesson content if using auto content
+    if (useAutoContent) {
+      setFormData(prev => ({
+        ...prev,
+        pdf_content: content
+      }));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
+      // Include lesson content in the payload if selected
+      const payload = {
+        ...formData,
+        pdf_content: useLessonContent ? lessonContent : formData.pdf_content
+      };
+
       const response = await fetch(API_ENDPOINTS.createAssessment, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -236,6 +267,13 @@ const CreateAssessment: React.FC = () => {
                 required
               />
             </div>
+
+            {/* Lesson Content Integration Section */}
+            <IntegratedLessonSelector
+              onContentSelected={handleLessonContentSelected}
+              selectedGrade={parseInt(formData.grade_level.split('-')[1]) || 6}
+              className="mb-6"
+            />
 
             <div className="bg-primary-50 p-6 rounded-xl">
               <h3 className="text-lg font-semibold text-primary-900 mb-2">{t.aiTitle}</h3>
